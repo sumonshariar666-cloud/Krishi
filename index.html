@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E4D2B">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>কৃষি গ্রন্থাগার</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#F2F5EA;--ink:#17261B;--mut:#58675B;--card:#FFFFFF;--line:#D5DDC8;--hd:#1E4D2B;--hdt:#F2F5EA;--acc:#1E4D2B;--soft:#E3EBD3}
+@media (prefers-color-scheme:dark){:root{--bg:#121A14;--ink:#E6EEDF;--mut:#9FB0A2;--card:#1B261D;--line:#2D3C30;--hd:#0E2615;--hdt:#E6EEDF;--soft:#243427}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Noto Sans Bengali','Hind Siliguri','Kalpurush','Nikosh',system-ui,sans-serif;line-height:1.75;font-size:17px;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--hd);color:var(--hdt);padding:calc(14px + env(safe-area-inset-top,0px)) 18px 16px;position:sticky;top:0;z-index:5}
+.row{display:flex;align-items:center;gap:10px}
+h1{margin:0;font-size:25px;font-weight:800;line-height:1.35}
+.sub{margin:2px 0 0;font-size:14px;opacity:.9;line-height:1.5}
+.sub a{color:inherit;font-weight:600;text-decoration:underline}
+#back{display:none;border:0;background:rgba(255,255,255,.16);color:inherit;font:inherit;font-size:20px;width:42px;height:42px;border-radius:50%;flex:none;cursor:pointer}
+main{padding:18px;max-width:640px;margin:0 auto}
+h2{font-size:20px;margin:0 0 14px;font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tile{border:0;font:inherit;color:#fff;border-radius:22px 22px 22px 6px;padding:20px 12px;text-align:center;cursor:pointer;min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.tile .e{font-size:46px;line-height:1.1}.tile b{font-size:21px}.tile small{font-size:13px;opacity:.92}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-left:6px solid var(--k,var(--acc));border-radius:12px;padding:14px;cursor:pointer}
+.item .e{font-size:28px}.item b{display:block;font-size:18px;line-height:1.4}.item small{color:var(--mut);font-size:14px}.item .go{margin-left:auto;color:var(--mut);font-size:20px}
+.photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.photos img{width:100%;border-radius:12px;background:var(--soft);display:block}
+.ph{background:var(--soft);border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--mut);font-size:14px;margin-bottom:16px;word-break:break-all}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.box h3{margin:0 0 4px;font-size:17px;color:var(--k,var(--acc))}
+.box p{margin:0;white-space:pre-line}
+.note{font-size:13px;color:var(--mut);text-align:center;margin:22px 0 8px}
+.ed{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
+.ed input,.ed textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
+.btn{font:inherit;font-weight:600;background:var(--hd);color:var(--hdt);border:0;border-radius:12px;padding:13px;cursor:pointer}
+.btn:disabled{opacity:.5}
+.pv{max-width:100%;border-radius:10px;display:none}.pv[src]{display:block}
+.up{font-size:15px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <button id="back" aria-label="পিছনে">←</button>
+    <div>
+      <h1 id="ttl">কৃষি গ্রন্থাগার</h1>
+      <p class="sub">Owned By Alif Enterprise<br>Call: <a href="tel:01604406324">01604 406324</a></p>
+    </div>
+  </div>
+</header>
+<main id="app"></main>
+
+<script>
+/* ============ তথ্যভাণ্ডার: এখানে শুধু লেখা বদলান, কোড ছোঁবেন না ============
+   প্রতিটি রোগ: [id, নাম, লক্ষণ, পরামর্শ]
+   পরামর্শ ফাঁকা ("") থাকলে "শীঘ্রই যুক্ত হবে" দেখাবে।
+   ছবি: images/ফোল্ডারে  ফসল-id-1.jpg, ফসল-id-2.jpg, ফসল-id-3.jpg  নামে রাখুন
+   (যেমন images/chili-anthracnose-1.jpg)। */
+const FUNGAL='ছত্রাকজনিত রোগ', BV='ব্যাকটেরিয়া ও ভাইরাসজনিত রোগ', PEST='পোকামাকড়', PHY='পুষ্টি ও শারীরিক সমস্যা';
+const DATA=[
+{id:'chili',n:'মরিচ',e:'🌶️',k:'#B3261E',c:[
+ {t:FUNGAL,e:'🍄',r:[
+  ['anthracnose','অ্যানথ্রাকনোজ (ফল পচা)','পাকা ও আধাপাকা ফলে গোল, ডুবানো বাদামি দাগ হয়। দাগের মাঝখানে কালো বিন্দু বিন্দু গুটি দেখা যায়। ফল শুকিয়ে সাদাটে হয়ে যায়, বীজও নষ্ট হয়।',''],
+  ['powdery','পাউডারি মিলডিউ','পাতার নিচের দিকে সাদা গুঁড়ার মতো আস্তরণ পড়ে, উপরের দিকে হলুদ দাগ হয়। পরে পাতা ঝরে যায়।',''],
+  ['damping','চারা ধসা','বীজতলায় চারার গোড়া পচে বাদামি হয়ে নুয়ে পড়ে ও চারা মরে যায়। ভেজা, জলাবদ্ধ বীজতলায় বেশি হয়।',''],
+  ['fusarium','ফিউজারিয়াম উইল্ট (ছত্রাকজনিত ঢলে পড়া)','নিচের পাতা হলুদ হয়ে ধীরে ধীরে গাছ ঢলে পড়ে। গোড়া চিরলে ভেতরের নালিকা বাদামি দেখায়।','']]},
+ {t:BV,e:'🦠',r:[
+  ['bwilt','ব্যাকটেরিয়াজনিত ঢলে পড়া','সবুজ অবস্থাতেই হঠাৎ গাছ ঢলে পড়ে। গোড়ার কাণ্ড কেটে পানিতে ডোবালে সাদা আঠালো রস বের হয়। এটি ছত্রাকজনিত ঢলে পড়া থেকে আলাদা রোগ।',''],
+  ['leafcurl','পাতা কোঁকড়ানো (ভাইরাস)','পাতা কুঁকড়ে উপরে বা নিচে মুড়ে যায়, ছোট ও মোটা হয়, গাছ খর্বাকার হয়। সাদা মাছি, থ্রিপস ও মাকড় এর বাহক হিসেবে ছড়ায়।','']]},
+ {t:PEST,e:'🐛',r:[
+  ['aphid','জাব পোকা','ছোট নরম সবুজ বা কালচে পোকা কচি পাতা ও ডগায় দল বেঁধে রস চোষে। পাতা কুঁকড়ে যায়, গায়ে আঠালো মধুরস ও কালো ছত্রাক পড়ে।',''],
+  ['thrips','থ্রিপস','খুব ছোট চিকন পোকা পাতার নিচে রস চোষে। পাতা রুপালি-সাদাটে হয়, ওপরের দিকে মোড়ানো হয়ে যায়।',''],
+  ['mite','মাকড় (হলুদ/লাল মাকড়)','মাকড় পোকা নয়, অষ্টপদী প্রাণী। কচি পাতা নিচের দিকে বেঁকে যায়, চকচকে ও তামাটে হয়, ফুল-ফল ঝরে পড়ে।',''],
+  ['jassid','জ্যাসিড','সবুজ ছোট পোকা পাতার নিচে বসে রস চোষে। পাতার কিনারা হলুদ-বাদামি হয়ে ওপরের দিকে মুড়ে যায়।',''],
+  ['armyworm','লেদা পোকা','রাতে পোকার কীড়া পাতা ও ফল খেয়ে ছিদ্র করে। দিনে মাটির ফাটলে বা গোড়ায় লুকিয়ে থাকে।',''],
+  ['whitefly','সাদা মাছি','পাতার নিচে ছোট সাদা পোকা থাকে, গাছ নাড়লে উড়ে যায়। রস চুষে গাছ দুর্বল করে ও ভাইরাস ছড়ায়।','']]}]},
+
+{id:'tomato',n:'টমেটো',e:'🍅',k:'#D8402B',c:[
+ {t:FUNGAL,e:'🍄',r:[
+  ['early','আগাম ধসা (অল্টারনেরিয়া)','নিচের পুরনো পাতায় বাদামি দাগ, দাগের ভেতরে বৃত্তের মতো ঘন রেখা। পাতা হলুদ হয়ে ঝরে, ফলের বোঁটার কাছেও দাগ পড়ে।',''],
+  ['late','নাবি ধসা (লেট ব্লাইট)','ঠান্ডা, মেঘলা ও আর্দ্র আবহাওয়ায় পাতায় পানিভেজা ধূসর দাগ হয়, দ্রুত পুরো গাছ ঝলসে যায়। ফলে বাদামি শক্ত দাগ পড়ে।',''],
+  ['fusarium','ফিউজারিয়াম উইল্ট','একদিকের পাতা হলুদ হয়ে গাছ ধীরে ঢলে পড়ে। গোড়া চিরলে ভেতরে বাদামি রেখা দেখা যায়।',''],
+  ['powdery','পাউডারি মিলডিউ','পাতায় সাদা গুঁড়ার মতো আস্তরণ বা হলুদ দাগ দেখা যায়, পরে পাতা শুকিয়ে যায়।','']]},
+ {t:BV,e:'🦠',r:[
+  ['bwilt','ব্যাকটেরিয়াজনিত ঢলে পড়া','সবুজ গাছ হঠাৎ ঢলে পড়ে। কাণ্ড কেটে পানিতে ডোবালে সাদা আঠালো রস বের হয়।',''],
+  ['tylcv','পাতা কোঁকড়ানো ভাইরাস','পাতা ছোট, কুঁকড়ানো ও হলুদাভ হয়, গাছ খর্বাকার হয়, ফল কম ধরে। বাহক সাদা মাছি।','']]},
+ {t:PEST,e:'🐛',r:[
+  ['fruitborer','ফল ছিদ্রকারী পোকা','কীড়া কচি ও পাকা ফলে ছিদ্র করে ভেতরে ঢোকে ও ফল নষ্ট করে।',''],
+  ['whitefly','সাদা মাছি','পাতার নিচে বসে রস চোষে, পাতা হলুদ হয়, ভাইরাস রোগ ছড়ায়।',''],
+  ['aphid','জাব পোকা','কচি ডগা ও পাতায় দল বেঁধে রস চোষে, পাতা কুঁকড়ে যায়।','']]},
+ {t:PHY,e:'🌱',r:[
+  ['ber','ফলের নিচে পচা (ব্লসম এন্ড রট)','ফলের ফুলের দিকের প্রান্তে কালো ডুবানো দাগ পড়ে। ক্যালসিয়ামের ঘাটতি ও অনিয়মিত সেচ এর প্রধান কারণ।','']]}]},
+
+{id:'brinjal',n:'বেগুন',e:'🍆',k:'#6A3F8E',c:[
+ {t:FUNGAL,e:'🍄',r:[
+  ['phomopsis','ফোমপসিস ব্লাইট ও ফল পচা','পাতায় গোল বাদামি দাগ, ফলে ডুবানো দাগ হয়ে ফল পচে যায়। চারাতেও গোড়া পচা দেখা দিতে পারে।',''],
+  ['damping','চারা ধসা','বীজতলায় চারার গোড়া পচে নুয়ে পড়ে ও মরে যায়।','']]},
+ {t:BV,e:'🦠',r:[
+  ['bwilt','ব্যাকটেরিয়াজনিত ঢলে পড়া','সবুজ গাছ হঠাৎ ঢলে পড়ে। কাণ্ড কেটে পানিতে ডোবালে সাদা আঠালো রস বের হয়।',''],
+  ['littleleaf','ছোট পাতা রোগ (ফাইটোপ্লাজমা)','পাতা ছোট ও সরু হয়, গাছ ঝোপের মতো দেখায়, ফল ধরে না। জ্যাসিড পোকা এর বাহক।','']]},
+ {t:PEST,e:'🐛',r:[
+  ['shootborer','ডগা ও ফল ছিদ্রকারী পোকা','কীড়া ডগায় ঢুকে ডগা নুয়ে মরিয়ে দেয়, ফলে ছিদ্র করে ভেতরে ঢোকে। বেগুনের সবচেয়ে ক্ষতিকর পোকা।',''],
+  ['jassid','জ্যাসিড','পাতার নিচে রস চোষে, পাতা হলুদ হয়ে মুড়ে যায়।',''],
+  ['aphid','জাব পোকা','কচি পাতা ও ডগায় দল বেঁধে রস চোষে।',''],
+  ['mite','লাল মাকড়','মাকড় পোকা নয়। পাতার নিচে সূক্ষ্ম জাল ও হলদে-বাদামি দাগ পড়ে, পাতা শুকিয়ে যায়।','']]}]},
+
+{id:'maize',n:'ভুট্টা',e:'🌽',k:'#A87A00',c:[
+ {t:FUNGAL,e:'🍄',r:[
+  ['blight','পাতা ঝলসানো রোগ','পাতায় লম্বাটে ধূসর-বাদামি দাগ হয়, দাগ বড় হয়ে পাতা ঝলসে যায়।',''],
+  ['rust','মরিচা রোগ','পাতার দুই পাশে ছোট ছোট লালচে-বাদামি গুটি ওঠে, ছুঁলে মরিচার গুঁড়ার মতো লাগে।',''],
+  ['stalkrot','কাণ্ড পচা','গাছের গোড়ার কাণ্ড নরম হয়ে পচে যায়, গাছ ভেঙে বা হেলে পড়ে।','']]},
+ {t:PEST,e:'🐛',r:[
+  ['faw','ফল আর্মিওয়ার্ম','কীড়া পাতা খেয়ে সারি সারি ছিদ্র করে ও গাছের মোচড়ে (ঘূর্ণিতে) কাঠের গুঁড়ার মতো বিষ্ঠা রাখে। ভুট্টার বর্তমানে বড় সমস্যা।',''],
+  ['cutworm','কাটুই পোকা','রাতে চারার গোড়া কেটে দেয়। দিনে গোড়ার মাটির নিচে কীড়া কুণ্ডলী পাকিয়ে থাকে।',''],
+  ['stemborer','কাণ্ড ছিদ্রকারী পোকা','কীড়া কাণ্ডে ঢুকে ভেতর খায়, ডগা মরে যায়, কাণ্ডে ছিদ্র ও গুঁড়া দেখা যায়।',''],
+  ['aphid','জাব পোকা','মোচা ও পাতায় দল বেঁধে রস চোষে, গায়ে আঠালো মধুরস পড়ে।','']]}]}
+];
+
+/* ============ অ্যাপের কোড ============ */
+const $=s=>document.querySelector(s), app=$('#app'), back=$('#back'), ttl=$('#ttl');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const BN='০১২৩৪৫৬৭৮৯', bn=n=>String(n).replace(/\d/g,d=>BN[d]);
+const imgPaths=(cid,rid)=>[1,2,3].map(i=>`images/${cid}-${rid}-${i}.jpg`);
+
+function render(){
+  const h=decodeURIComponent(location.hash.slice(1)).split('/'); // crop / group / disease
+  if(h[0]==='admin'){back.style.display='block';ttl.textContent='কৃষি গ্রন্থাগার';window.scrollTo(0,0);return adminPage()}
+  const crop=DATA.find(x=>x.id===h[0]), grp=crop&&crop.c[+h[1]], dis=grp&&grp.r.find(x=>x[0]===h[2]);
+  back.style.display=crop?'block':'none';
+  window.scrollTo(0,0);
+  if(!crop){ttl.textContent='কৃষি গ্রন্থাগার';
+    app.innerHTML='<h2>ফসল বেছে নিন</h2><div class="grid">'+DATA.map(c=>{const n=c.c.reduce((a,g)=>a+g.r.length,0);
+      return `<button class="tile" style="background:${c.k}" data-h="${c.id}"><span class="e">${c.e}</span><b>${c.n}</b><small>${bn(n)}টি বিষয়</small></button>`}).join('')+'</div><p class="note">কীটনাশক ব্যবহারের আগে অবশ্যই প্যাকেটের লেবেল পড়ুন।</p>';
+  }else if(!grp){ttl.textContent=crop.n;
+    app.innerHTML='<h2>'+crop.e+' '+esc(crop.n)+'</h2><div class="list">'+crop.c.map((g,i)=>`<button class="item" style="--k:${crop.k}" data-h="${crop.id}/${i}"><span class="e">${g.e}</span><span><b>${esc(g.t)}</b><small>${bn(g.r.length)}টি</small></span><span class="go">›</span></button>`).join('')+'</div>';
+  }else if(!dis){ttl.textContent=crop.n;
+    app.innerHTML='<h2>'+grp.e+' '+esc(grp.t)+'</h2><div class="list">'+grp.r.map(r=>`<button class="item" style="--k:${crop.k}" data-h="${crop.id}/${h[1]}/${r[0]}"><span><b>${esc(r[1])}</b></span><span class="go">›</span></button>`).join('')+'</div>';
+  }else{ttl.textContent=crop.n;
+    const ps=imgPaths(crop.id,dis[0]),key=crop.id+'-'+dis[0],adv=(OV[key]&&OV[key].a)||dis[3];
+    app.innerHTML=`<h2>${esc(dis[1])}</h2><div id="ph" class="photos">${ps.map(p=>`<img src="${p}" alt="${esc(dis[1])}" loading="lazy">`).join('')}</div>
+    <div class="box" style="--k:${crop.k}"><h3>লক্ষণ</h3><p>${esc(dis[2])}</p></div>
+    <div class="box" style="--k:${crop.k}"><h3>পরামর্শ</h3><p>${adv?esc(adv):'পরামর্শ শীঘ্রই যুক্ত হবে।'}</p></div>${ADM()?editor(key,adv):''}`;
+    const box=$('#ph'); let bad=0; if(ADM())wire(key);
+    box.querySelectorAll('img').forEach(im=>im.onerror=()=>{im.remove();if(++bad===ps.length){box.outerHTML=`<div class="ph">📷 ছবি যুক্ত হবে<br>${ps[0]}</div>`}});
+  }
+}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b)location.hash=b.dataset.h});
+back.onclick=()=>history.back();
+/* ===== সম্পাদনা মোড (শুধু আপনার জন্য) ===== */
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const lr=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const ADM=()=>{try{return sessionStorage.getItem('adm')==='1'}catch(e){return false}};
+let OV={};try{OV=JSON.parse(ls('ov')||'{}')}catch(e){}
+let taps=0,tt;
+ttl.onclick=()=>{clearTimeout(tt);if(++taps>=5){taps=0;location.hash='admin'}tt=setTimeout(()=>taps=0,1500)};
+function adminPage(){
+  const pin=ls('pin');
+  if(!ADM()){
+    app.innerHTML=`<h2>${pin?'পিন দিন':'নতুন পিন বানান'}</h2><div class="ed"><input id="pin" type="password" inputmode="numeric" placeholder="৪ বা বেশি সংখ্যার পিন"><button class="btn" id="ok">${pin?'ঢুকুন':'পিন সংরক্ষণ করুন'}</button><p id="msg" class="note"></p></div>`;
+    $('#ok').onclick=()=>{const v=$('#pin').value.trim();if(v.length<4){$('#msg').textContent='কমপক্ষে ৪ সংখ্যা দিন';return}
+      if(!pin)ls('pin',v);else if(v!==pin){$('#msg').textContent='পিন ভুল';return}
+      try{sessionStorage.setItem('adm','1')}catch(e){}adminPage()};
+    return}
+  const v=k=>esc(ls(k)||'');
+  app.innerHTML=`<h2>✏️ সম্পাদনা মোড চালু</h2><p class="note" style="text-align:left">এবার ফসল ও রোগ বেছে রোগের পাতায় গিয়ে লেখা ও ছবি দিন। নিচের তথ্য একবারই দিতে হবে।</p><div class="ed"><b>GitHub সেটিং</b><input id="gu" placeholder="GitHub ইউজারনেম" value="${v('gu')}"><input id="gr" placeholder="রিপোজিটরির নাম" value="${v('gr')}"><input id="gt" type="password" placeholder="টোকেন (পাসওয়ার্ড-কোড)" value="${v('gt')}"><button class="btn" id="sv">সেটিং সংরক্ষণ</button><p id="msg" class="note"></p></div><div class="ed"><button class="btn" id="out">সম্পাদনা মোড বন্ধ করুন</button></div>`;
+  $('#sv').onclick=()=>{['gu','gr','gt'].forEach(k=>ls(k,$('#'+k).value.trim()));$('#msg').textContent='সংরক্ষিত ✅'};
+  $('#out').onclick=()=>{try{sessionStorage.removeItem('adm')}catch(e){}location.hash=''};
+}
+function editor(key,adv){
+  return `<div class="ed"><b>✏️ এই রোগের পরামর্শ ও ছবি</b><textarea id="adv" rows="9" placeholder="এখানে পরামর্শ লিখুন">${esc(ls('d:'+key)??adv)}</textarea>${[1,2,3].map(i=>`<label class="up">ছবি ${bn(i)} বদলান বা যোগ করুন<input type="file" accept="image/*" data-i="${i}"></label><img id="pv${i}" class="pv" alt="">`).join('')}<button class="btn" id="pub">সংরক্ষণ ও প্রকাশ করুন</button><p id="msg" class="note"></p></div>`;
+}
+const shrink=f=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(ok,'image/jpeg',.75)};im.onerror=no;im.src=URL.createObjectURL(f)});
+const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)});
+function wire(key){
+  const files={};
+  $('#adv').oninput=e=>ls('d:'+key,e.target.value);
+  app.querySelectorAll('input[type=file]').forEach(f=>f.onchange=async()=>{const x=f.files[0];if(!x)return;try{const b=await shrink(x);files[f.dataset.i]=b;$('#pv'+f.dataset.i).src=URL.createObjectURL(b)}catch(e){$('#msg').textContent='ছবিটি পড়া যায়নি'}});
+  $('#pub').onclick=()=>publish(key,files,$('#adv').value.trim(),$('#msg'),$('#pub'));
+}
+const GH=()=>{const u=ls('gu'),r=ls('gr'),t=ls('gt');if(!u||!r||!t)throw new Error('আগে সম্পাদনা মোডের সেটিং পাতায় GitHub তথ্য দিন');return{b:`https://api.github.com/repos/${u}/${r}/contents/`,h:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}}};
+async function ghGet(p){const g=GH(),x=await fetch(g.b+p,{headers:g.h,cache:'no-store'});if(x.status===404)return{};if(x.status===401||x.status===403)throw new Error('টোকেন ঠিক নেই বা অনুমতি নেই');if(!x.ok)throw new Error('GitHub ত্রুটি '+x.status);const j=await x.json();return{sha:j.sha,text:decodeURIComponent(escape(atob(j.content.replace(/\n/g,''))))}}
+async function ghPut(p,content,sha){const g=GH(),x=await fetch(g.b+p,{method:'PUT',headers:g.h,body:JSON.stringify({message:'update '+p,content,sha})});if(!x.ok)throw new Error('সংরক্ষণ হয়নি ('+x.status+')')}
+async function publish(key,files,advice,msg,btn){
+  btn.disabled=true;msg.textContent='প্রকাশ হচ্ছে… একটু অপেক্ষা করুন';
+  try{
+    const c=await caches.open('krishi-v1');
+    for(const i in files){const p=`images/${key}-${i}.jpg`,f=await ghGet(p);await ghPut(p,await b64(files[i]),f.sha);c.put(p,new Response(files[i],{headers:{'Content-Type':'image/jpeg'}}))}
+    const f=await ghGet('content.json'),o=f.text?JSON.parse(f.text):{};
+    o[key]=Object.assign(o[key]||{},{a:advice});
+    const s=JSON.stringify(o,null,1);
+    await ghPut('content.json',btoa(unescape(encodeURIComponent(s))),f.sha);
+    c.put('content.json',new Response(s));
+    OV=o;ls('ov',JSON.stringify(o));lr('d:'+key);
+    msg.textContent='প্রকাশ হয়েছে ✅ ১-২ মিনিট পরে সবার ফোনে নতুন তথ্য পৌঁছাবে।';
+  }catch(e){msg.textContent='হয়নি: '+(e.message||'নেট আছে কিনা দেখুন')}
+  btn.disabled=false;
+}
+fetch('content.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(o=>{if(o&&JSON.stringify(o)!==JSON.stringify(OV)){OV=o;ls('ov',JSON.stringify(o));if(!ADM())render()}}).catch(()=>{});
+addEventListener('hashchange',render);
+render();
+
+/* অফলাইনের জন্য: নেট থাকলে ছবি ও ফাইল ফোনে জমা রাখে */
+try{
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+      if(!navigator.onLine)return;
+      caches.open('krishi-v1').then(c=>DATA.forEach(cr=>cr.c.forEach(g=>g.r.forEach(r=>imgPaths(cr.id,r[0]).forEach(p=>c.add(p).catch(()=>{}))))));
+    }).catch(()=>{});
+  }
+}catch(e){}
+</script>
+</body>
+</html>
